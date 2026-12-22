@@ -1,0 +1,10 @@
+flask
+flask-login
+flask-wtf
+flask-limiter
+python-dotenv
+scikit-learn
+pandas
+joblib
+pytest
+mcp<2

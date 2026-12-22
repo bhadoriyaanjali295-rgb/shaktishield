@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShaktiShield AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ShaktiShield AI</h1>
+  <a href="tel:112" class="call">Call 112</a>
+</header>
+<main>
+  <p id="message" role="status"></p>
+
+  <section id="guest">
+    <form id="login">
+      <h2>Login</h2>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button>Login</button>
+    </form>
+    <form id="register">
+      <h2>Register</h2>
+      <input name="name" placeholder="Your name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password (8 or more)" minlength="8" required>
+      <button>Create account</button>
+    </form>
+  </section>
+
+  <section id="dashboard" hidden>
+    <p>Hello, <strong id="username"></strong></p>
+    <button id="sos">SOS</button>
+    <button id="cancel" hidden>Cancel</button>
+
+    <h2>Trusted contacts</h2>
+    <ul id="contacts"></ul>
+    <form id="add-contact">
+      <input name="name" placeholder="Name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="phone" type="tel" placeholder="Phone (optional)">
+      <button>Save contact</button>
+    </form>
+
+    <h2>Check a message</h2>
+    <form id="analyze">
+      <textarea name="text" maxlength="500" placeholder="Type a message" required></textarea>
+      <button>Check</button>
+    </form>
+    <p id="result"></p>
+    <button id="logout" class="plain">Logout</button>
+  </section>
+
+  <section>
+    <h2>Helplines</h2>
+    <p><a href="tel:112">112: Emergency</a></p>
+    <p><a href="tel:181">181: Women helpline</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

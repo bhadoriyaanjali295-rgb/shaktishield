@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShaktiShield</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ShaktiShield</h1>
+  <a href="tel:112" class="call">Call 112</a>
+</header>
+<main>
+  <p id="message" role="status"></p>
+
+  <section id="guest">
+    <form id="login">
+      <h2>Login</h2>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <button>Login</button>
+    </form>
+    <form id="register">
+      <h2>Register</h2>
+      <input name="name" placeholder="Your name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Password (8 or more)" minlength="8" required>
+      <button>Create account</button>
+    </form>
+  </section>
+
+  <section id="dashboard" hidden>
+    <p>Hello, <strong id="username"></strong></p>
+    <button id="sos">SOS</button>
+    <button id="cancel" hidden>Cancel</button>
+    <div class="row">
+      <button id="helpline-button" type="button">Helpline</button>
+      <button id="map-button" type="button">My location</button>
+    </div>
+    <div id="map-box" hidden>
+      <iframe id="map" title="Map of your location" referrerpolicy="no-referrer"></iframe>
+      <p><a id="map-link" target="_blank" rel="noopener">Open in Google Maps</a></p>
+      <p><a id="police-link" target="_blank" rel="noopener">Police stations near me</a></p>
+    </div>
+
+    <h2>Trusted contacts</h2>
+    <ul id="contacts"></ul>
+    <form id="add-contact">
+      <input name="name" placeholder="Name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="phone" type="tel" placeholder="Phone (optional)">
+      <button>Save contact</button>
+    </form>
+
+    <h2>Check a message</h2>
+    <form id="analyze">
+      <textarea name="text" maxlength="500" placeholder="Type a message" required></textarea>
+      <button>Check</button>
+    </form>
+    <p id="result"></p>
+    <div id="admin" hidden>
+      <h2>Admin dashboard</h2>
+      <div id="totals" class="row wrap"></div>
+      <h3>Users</h3>
+      <ul id="admin-users"></ul>
+      <h3>Recent SOS alerts</h3>
+      <ul id="admin-alerts"></ul>
+    </div>
+    <button id="logout" class="plain">Logout</button>
+  </section>
+
+  <section id="helplines">
+    <h2>Helplines</h2>
+    <a class="help" href="tel:112">112: Emergency</a>
+    <a class="help" href="tel:181">181: Women helpline</a>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
