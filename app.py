@@ -1,6 +1,7 @@
 
 import os
 import sqlite3
+import joblib
 from pathlib import Path
 from datetime import datetime
 from functools import wraps
@@ -30,6 +31,24 @@ app.secret_key = os.environ.get(
     "SECRET_KEY",
     "local-demo-key-change-before-deployment"
 )
+
+
+# ==========================================
+# LOAD TRAINED AI/ML MODEL
+# ==========================================
+
+MODEL_PATH = BASE / "safety_model.joblib"
+
+safety_model = None
+
+if MODEL_PATH.exists():
+    try:
+        safety_model = joblib.load(MODEL_PATH)
+        print("ShaktiShield AI ML Model Loaded Successfully!")
+    except Exception as error:
+        print("ML Model Loading Error:", error)
+else:
+    print("ML Model not found. Train it first.")
 
 
 # ==========================================
@@ -851,8 +870,46 @@ def delete_contact(contact_id):
 
 
 # ==========================================
-# 14. SAFETY ASSISTANT
+# 14. AI/ML SAFETY ASSISTANT
 # ==========================================
+
+SAFETY_REPLIES = {
+
+    "emergency": (
+        "If you are in immediate danger, move to a safer "
+        "place if possible and call 112 in India. "
+        "Contact someone you trust. This website cannot "
+        "dispatch help or send automatic alerts."
+    ),
+
+    "travel": (
+        "For safer travel, share your trip details with "
+        "someone you trust, verify the vehicle and driver, "
+        "keep your phone charged and choose well-lit routes."
+    ),
+
+    "cyber": (
+        "Preserve evidence such as messages and screenshots. "
+        "Do not share passwords, OTPs or financial information. "
+        "Block and report suspicious accounts. In India, "
+        "you can report cybercrime at cybercrime.gov.in."
+    ),
+
+    "harassment": (
+        "Your safety matters. Move to a safer place if possible. "
+        "Keep records of incidents if it is safe to do so, "
+        "and tell someone you trust. Consider contacting "
+        "the appropriate authorities."
+    ),
+
+    "general": (
+        "Keep emergency contacts accessible, stay aware of "
+        "your surroundings, plan your journeys and learn "
+        "how to contact local emergency services. "
+        "In India, the emergency number is 112."
+    )
+}
+
 
 @app.route("/assistant", methods=["POST"])
 @login_required
@@ -860,50 +917,81 @@ def assistant():
 
     data = request.get_json(silent=True) or {}
 
-    question = str(
-        data.get("message", "")
-    ).lower()
+    question = str(data.get("message", "")).strip()
 
-    if any(word in question for word in [
-        "danger", "emergency", "help", "unsafe"
-    ]):
+    if not question:
 
-        reply = (
-            "If you are in immediate danger, move to a safer "
-            "public place if possible and call 112 in India. "
-            "Contact someone you trust. This website cannot "
-            "dispatch help."
-        )
+        return jsonify(
+            reply="Please enter your safety question.",
+            category="unknown"
+        ), 400
 
-    elif any(word in question for word in [
-        "travel", "cab", "taxi", "ride"
-    ]):
+    if len(question) > 1000:
 
-        reply = (
-            "Share trip details with someone you trust, "
-            "verify the vehicle and driver, keep your phone "
-            "charged, and choose well-lit routes."
-        )
+        return jsonify(
+            reply="Please keep your question under 1000 characters.",
+            category="unknown"
+        ), 400
 
-    elif any(word in question for word in [
-        "online", "cyber", "blackmail", "social media"
-    ]):
+    if safety_model is None:
 
-        reply = (
-            "Preserve evidence, avoid responding to threats, "
-            "do not share personal details or money, and report "
-            "the incident through official cybercrime channels."
-        )
+        return jsonify(
+            reply="The ML model is not available. Please train it first.",
+            category="unknown"
+        ), 503
+
+    question_lower = question.lower()
+
+    # Emergency phrases receive priority over ML classification.
+    emergency_phrases = [
+        "i am in danger",
+        "i am being attacked",
+        "someone is attacking me",
+        "someone is hurting me",
+        "someone is threatening me",
+        "i need urgent help",
+        "there is an emergency",
+        "i am trapped",
+        "i feel unsafe right now"
+    ]
+
+    if any(
+        phrase in question_lower
+        for phrase in emergency_phrases
+    ):
+
+        category = "emergency"
+
+        confidence = 1.0
 
     else:
 
-        reply = (
-            "I can provide general safety guidance about travel, "
-            "online safety, personal safety and incident reporting. "
-            "For immediate danger in India, call 112."
-        )
+        # Predict the category using the trained ML model.
+        probabilities = safety_model.predict_proba(
+            [question]
+        )[0]
 
-    return jsonify(reply=reply)
+        best_index = probabilities.argmax()
+
+        confidence = float(probabilities[best_index])
+
+        category = safety_model.classes_[best_index]
+
+        # Use general guidance for uncertain predictions.
+        if confidence < 0.40:
+
+            category = "general"
+
+    reply = SAFETY_REPLIES.get(
+        category,
+        SAFETY_REPLIES["general"]
+    )
+
+    return jsonify(
+        reply=reply,
+        category=category,
+        confidence=round(confidence, 2)
+    )
 
 
 # ==========================================
