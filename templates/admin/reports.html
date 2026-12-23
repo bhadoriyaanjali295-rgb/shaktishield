@@ -1,0 +1,30 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block content %}
+<h1>Incident Reports</h1>
+
+<div class="panel">
+    <h2>All Reports ({{ reports|length }})</h2>
+
+    {% for report in reports %}
+        <div class="item">
+            <h3>{{ report.category }}</h3>
+            <p>{{ report.description }}</p>
+            <p>Submitted by: {{ report.person }}</p>
+            <p>Email: {{ report.email }}</p>
+            <small>{{ report.created }}</small>
+
+            <form method="POST"
+                  action="{{ url_for('admin.delete_report', report_id=report.id) }}"
+                  onsubmit="return confirm('Delete this report');">
+                <button class="delete-btn" type="submit">
+                    Delete Report
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <p>No incident reports found.</p>
+    {% endfor %}
+</div>
+{% endblock %}
